@@ -89,7 +89,9 @@ export async function paramHelp(
 ): Promise<ParamHelp | null> {
   const h = await blockHelp(slug);
   if (!h) return null;
-  if (paramId != null && h.params[paramId]) return h.params[paramId];
-  if (paramName && h.paramsByName[paramName]) return h.paramsByName[paramName];
+  // The help payload is fetched, so a partial one is possible; indexing an undefined map throws
+  // and surfaces as an unhandled rejection in the console rather than as missing help text.
+  if (paramId != null && h.params?.[paramId]) return h.params[paramId];
+  if (paramName && h.paramsByName?.[paramName]) return h.paramsByName[paramName];
   return null;
 }

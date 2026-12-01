@@ -45,8 +45,13 @@
     error = '';
     try {
       const p = await forgefx.globalParams();
-      params = p.named;
-      enums = p.enums;
+      // A partial body (a mock, an older server, a truncated reply) must not take the whole
+      // screen down: `params` is a $state array that a $derived reads straight away, so assigning
+      // `undefined` here throws inside the derived and SvelteKit renders its 500 page. Anything
+      // missing is an empty served set, which the section already renders as GATED rows with the
+      // reason "the unit did not serve pid N".
+      params = Array.isArray(p?.named) ? p.named : [];
+      enums = Array.isArray(p?.enums) ? p.enums : [];
       phase = 'ready';
     } catch (e) {
       error = (e as Error).message;
